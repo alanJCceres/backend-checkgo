@@ -17,11 +17,11 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 public class AttendanceRequestDTO {
-    @NotBlank(message = "El id de la ubicación es obligatoria.")
+    @NotNull(message = "El id de la ubicación es obligatoria.")
     private UUID arrivalLocationId;
-    @NotEmpty(message = "El día es obligatorio.")
+    @NotNull(message = "El día es obligatorio.")
     private Day day;
-    @NotEmpty(message = "El tipo de asistencia es obligatorio.")
+    @NotNull(message = "El tipo de asistencia es obligatorio.")
     private AttendanceType attendanceType;
     @NotNull(message = "La latitud es obligatorio.")
     @DecimalMin(value = "-90.0", message = "La latitud debe ser mayor o igual a -90.")
@@ -37,7 +37,7 @@ public class AttendanceRequestDTO {
     @NotBlank(message = "El ID de android es obligatorio.")
     @Size(max = 20, message = "El ID de Android no debe tener más de 20 caracteres.")
     private String androidId;
-    @NotBlank(message = "La fecha y hora del check son obligatorias.")
+    @NotNull(message = "La fecha y hora del check son obligatorias.")
     private Instant dateTimePhoneCheck;
     @NotBlank(message = "La zona horaria del telefono es obligatorio.")
     @Size(max = 50, message = "La zona horaria no debe tener más de 50 caracteres.")

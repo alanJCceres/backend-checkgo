@@ -4,6 +4,7 @@ import com.acmsoft.checkgo.dto.request.ArrivalLocationRequestDTO;
 import com.acmsoft.checkgo.dto.response.*;
 import com.acmsoft.checkgo.entity.*;
 import com.acmsoft.checkgo.exception.BadRequestException;
+import com.acmsoft.checkgo.exception.ResourceNotFoundException;
 import com.acmsoft.checkgo.mapper.ArrivalLocationMapper;
 import com.acmsoft.checkgo.repository.ArrivalLocationRepository;
 import com.acmsoft.checkgo.security.CustomUserDetails;
@@ -66,6 +67,10 @@ public class ArrivalLocationService implements IArrivalLocationService {
         arrivalLocationUserService.saveArrivalLocationUsers(users,arrivalLocationsaved);
 
         return arrivalLocationsaved;
+    }
+    public ArrivalLocation getArrivalLocation(UUID publicId){
+        return arrivalLocationRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("La ubicación con ID " + publicId + " no existe."));
     }
 
     public List<ArrivalLocationResponseForUserDTO> getAllArrivalLocationForUser(CustomUserDetails userDetails){

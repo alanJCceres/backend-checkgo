@@ -31,10 +31,10 @@ public class Attendance {
     private User user;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "arrival_location_id", nullable = false)
-    private User arrivalLocation;
+    private ArrivalLocation arrivalLocation;
     @Column(name= "day", nullable = false)
     private Day day;
-    @JoinColumn(name = "type_attendance", nullable = false)
+    @Column(name = "type_attendance", nullable = false)
     private AttendanceType attendanceType;
     @Column(name = "datetime_server_check", nullable = false, updatable = false)
     private Instant dateTimeServerCheck;
@@ -46,14 +46,13 @@ public class Attendance {
     private Point locationCheck;
     @Column(name= "address")
     private String address;
-    @JoinColumn(name = "photography_route")
+    @Column(name = "photography_route")
     private String photographyRoute;
-    @JoinColumn(name = "android_id", nullable = false)
+    @Column(name = "android_id", nullable = false)
     private String androidId;
-    @JoinColumn(name = "difference_android_id", nullable = false)
+    @Column(name = "different_android_id", nullable = false)
     private boolean differentAndroidId;
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
-
 }
