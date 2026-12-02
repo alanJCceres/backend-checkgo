@@ -1,8 +1,10 @@
 package com.acmsoft.checkgo.service.Implement;
 
 import com.acmsoft.checkgo.dto.request.ArrivalLocationRequestDTO;
+import com.acmsoft.checkgo.dto.response.*;
 import com.acmsoft.checkgo.entity.*;
 import com.acmsoft.checkgo.exception.BadRequestException;
+import com.acmsoft.checkgo.exception.ResourceNotFoundException;
 import com.acmsoft.checkgo.mapper.ArrivalLocationMapper;
 import com.acmsoft.checkgo.repository.ArrivalLocationRepository;
 import com.acmsoft.checkgo.security.CustomUserDetails;
@@ -13,7 +15,9 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -63,6 +67,53 @@ public class ArrivalLocationService implements IArrivalLocationService {
         arrivalLocationUserService.saveArrivalLocationUsers(users,arrivalLocationsaved);
 
         return arrivalLocationsaved;
+    }
+    public ArrivalLocation getArrivalLocation(UUID publicId){
+        return arrivalLocationRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("La ubicación con ID " + publicId + " no existe."));
+    }
+
+    public List<ArrivalLocationResponseForUserDTO> getAllArrivalLocationForUser(CustomUserDetails userDetails){
+        if(userDetails == null){
+            throw new BadRequestException("No se puede listar los usuarios sin un access token o con un token expirado/invalido.");
+        }
+        UUID publicIdUser = userDetails.getPublicId();
+
+        List<ArrivalLocation> arrivalLocations = arrivalLocationUserService.getAllArrivalLocationForUser(publicIdUser);
+        List<ArrivalLocationResponseForUserDTO> response = arrivalLocationMapper.toDtoList(arrivalLocations);
+        if (arrivalLocations.isEmpty()) {
+            return response;
+        }
+
+        //obtiene los dias por ubicacion
+        Map<UUID, List<ArrivalLocationDayResponseDTO>> daysByLocation = arrivalLocationDayService.daysByLocation(arrivalLocations);
+        response.forEach(dto ->
+                dto.setLocationSchedules(daysByLocation.getOrDefault(dto.getPublicId(), List.of())));
+
+        return response;
+    }
+
+    public List<ArrivalLocationResponseForAdminDTO> getAllArrivalLocationForAdmin(CustomUserDetails userDetails){
+        if(userDetails == null){
+            throw new BadRequestException("No se puede listar los usuarios sin un access token o con un token expirado/invalido.");
+        }
+        UUID publicIdAdmin = userDetails.getPublicId();
+
+        List<ArrivalLocation> arrivalLocations = arrivalLocationRepository.findByCreatedBy_publicId(publicIdAdmin);
+        List<ArrivalLocationResponseForAdminDTO> response = arrivalLocationMapper.toAdminDtoList(arrivalLocations);
+        if (arrivalLocations.isEmpty()) {
+            return response;
+        }
+
+        Map<UUID, List<ArrivalLocationDayResponseDTO>> daysByLocation = arrivalLocationDayService.daysByLocation(arrivalLocations);
+        Map<UUID, List<UserResponseDTO>> usersByLocation = arrivalLocationUserService.usersByLocation(arrivalLocations);
+
+        response.forEach(dto ->
+                dto.setLocationSchedules(daysByLocation.getOrDefault(dto.getPublicId(), List.of())));
+        response.forEach(dto ->
+                dto.setAssignedUsers(usersByLocation.getOrDefault(dto.getPublicId(), Collections.emptyList())));
+
+        return response;
     }
 
     private List<UUID> toUuids(List<String> ids) {

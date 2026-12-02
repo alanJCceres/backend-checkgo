@@ -1,4 +1,4 @@
-package com.acmsoft.checkgo.dto.request;
+package com.acmsoft.checkgo.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,7 +11,7 @@ import java.time.LocalTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ArrivalLocationScheduleRequestDto {
+public class ArrivalLocationScheduleResponseDTO {
     private LocalTime startTime;
     private LocalTime endTime;
 }
