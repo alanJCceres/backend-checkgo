@@ -6,9 +6,10 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.locationtech.jts.geom.Point;
+import org.hibernate.generator.EventType;
+import org.hibernate.annotations.Generated;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
@@ -23,8 +24,8 @@ public class Attendance {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "attendance_id")
     private Long attendanceId;
+    @Generated(event = EventType.INSERT)
     @Column(name = "public_id", insertable = false, updatable = false)
-    @Generated
     private UUID publicId;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
@@ -32,8 +33,10 @@ public class Attendance {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "arrival_location_id", nullable = false)
     private ArrivalLocation arrivalLocation;
+    @Enumerated(EnumType.STRING)
     @Column(name= "day", nullable = false)
     private Day day;
+    @Enumerated(EnumType.STRING)
     @Column(name = "type_attendance", nullable = false)
     private AttendanceType attendanceType;
     @Column(name = "datetime_server_check", nullable = false, updatable = false)

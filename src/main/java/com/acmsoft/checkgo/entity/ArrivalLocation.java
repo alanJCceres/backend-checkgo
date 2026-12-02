@@ -8,7 +8,9 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import org.hibernate.annotations.Generated;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.generator.EventType;
 import org.locationtech.jts.geom.Point;
 
 @Entity
@@ -24,7 +26,7 @@ public class ArrivalLocation {
     @Column(name = "location_id")
     private Long locationId;
     @Column(name = "public_id", insertable = false, updatable = false)
-    @Generated
+    @Generated(event = EventType.INSERT)
     private UUID publicId;
     @Column(name= "location_name", nullable = false)
     private String locationName;

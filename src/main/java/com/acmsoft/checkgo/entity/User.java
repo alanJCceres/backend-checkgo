@@ -5,7 +5,9 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.DynamicUpdate;
+import org.hibernate.annotations.Generated;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.generator.EventType;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -25,7 +27,7 @@ public class User {
     @Column(name = "user_id")
     private Long userId;
     @Column(name = "public_id", insertable = false, updatable = false)
-    @Generated
+    @Generated(event = EventType.INSERT)
     private UUID publicId;
     @Column(name= "fullname", nullable = false)
     private String fullname;

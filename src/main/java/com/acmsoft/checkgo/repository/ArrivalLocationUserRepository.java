@@ -21,4 +21,5 @@ public interface ArrivalLocationUserRepository extends JpaRepository<ArrivalLoca
             @Param("publicId") UUID publicId
     );
     List<ArrivalLocationUser> findByArrivalLocationIn(Collection<ArrivalLocation> locations);
+    boolean existsByUserAndArrivalLocation(User user, ArrivalLocation arrivalLocation);
 }

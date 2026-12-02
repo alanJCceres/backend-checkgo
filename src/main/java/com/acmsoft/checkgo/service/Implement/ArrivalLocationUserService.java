@@ -42,6 +42,9 @@ public class ArrivalLocationUserService implements IArrivalLocationUserService {
         return arrivalLocationUserRepository.findByArrivalLocationIn(locations);
     }
 
+    public boolean isUserAssignedToArrivalLocation(User user, ArrivalLocation arrivalLocation) {
+        return arrivalLocationUserRepository.existsByUserAndArrivalLocation(user, arrivalLocation);
+    }
     public Map<UUID, List<UserResponseDTO>> usersByLocation(List<ArrivalLocation> locations){
         List<ArrivalLocationUser> relations = getAllArrivalLocationUser(locations);
 

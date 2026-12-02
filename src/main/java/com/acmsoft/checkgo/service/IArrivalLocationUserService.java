@@ -14,4 +14,5 @@ public interface IArrivalLocationUserService {
     List<ArrivalLocation> getAllArrivalLocationForUser(UUID publicIdUser);
     List<ArrivalLocationUser> getAllArrivalLocationUser(List<ArrivalLocation> locations);
     Map<UUID, List<UserResponseDTO>> usersByLocation(List<ArrivalLocation> locations);
+    boolean isUserAssignedToArrivalLocation(User user, ArrivalLocation arrivalLocation);
 }

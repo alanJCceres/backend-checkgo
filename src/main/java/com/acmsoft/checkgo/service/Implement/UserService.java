@@ -34,6 +34,7 @@ public class UserService implements IUserService {
                 .orElseThrow(() -> new ResourceNotFoundException("El User con ID " + publicId + " no existe."));
     }
 
+    @Transactional
     public User saveUser(UserCreateRequestDTO userRequest,UUID adminPublicId){
         User createdBy = null;
         Plan assignedPlan = null;

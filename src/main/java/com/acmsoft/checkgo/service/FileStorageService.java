@@ -12,6 +12,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.Set;
 import java.util.UUID;
 
@@ -21,6 +24,7 @@ public class FileStorageService {
     private final String publicBaseUrl;
 
     private static final Set<String> ALLOWED_TYPES = Set.of("image/jpeg", "image/png");
+    private static final DateTimeFormatter FILE_TIMESTAMP = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss").withZone(ZoneOffset.UTC);
 
     public FileStorageService(
             @Value("${app.storage.upload-dir}") String uploadDir,
@@ -29,7 +33,7 @@ public class FileStorageService {
         this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
     }
 
-    public String save(MultipartFile file, String subFolder) {
+    public String save(Instant dateTimeServerCheck,MultipartFile file, String subFolder) {
         if (file == null || file.isEmpty()) {
             throw new BadRequestException("La fotografía es obligatoria");
         }
@@ -38,7 +42,8 @@ public class FileStorageService {
         }
 
         String extension = "image/png".equals(file.getContentType()) ? ".png" : ".jpg";
-        String fileName = UUID.randomUUID() + extension;
+        String timestamp = FILE_TIMESTAMP.format(dateTimeServerCheck);
+        String fileName = timestamp + "_" + UUID.randomUUID() + extension;
         Path relative = Paths.get(subFolder, fileName);
         Path target = root.resolve(relative).normalize();
 

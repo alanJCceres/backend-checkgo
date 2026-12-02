@@ -20,12 +20,14 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Instant;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
 public class AttendanceService implements IAttendanceService {
     private final AttendanceRepository attendanceRepository;
     private final ArrivalLocationService arrivalLocationService;
+    private final ArrivalLocationUserService arrivalLocationUserService;
     private final UserService userService;
     private final AttendanceMapper attendanceMapper;
     private final GeometryFactory geometryFactory;
@@ -36,20 +38,25 @@ public class AttendanceService implements IAttendanceService {
         if(userDetails == null){
             throw new BadRequestException("No se puede listar los usuarios sin un access token o con un token expirado/invalido.");
         }
-        Attendance attendance = attendanceMapper.toEntity(attendanceRequestDTO);
+
         User user = userService.findUserByPublicId(userDetails.getPublicId());
         ArrivalLocation arrivalLocation = arrivalLocationService.getArrivalLocation(attendanceRequestDTO.getArrivalLocationId());
+
+        if (!arrivalLocationUserService.isUserAssignedToArrivalLocation(user, arrivalLocation)) {
+            throw new BadRequestException("El usuario no está asignado a esta ubicación.");
+        }
 
         double lat = attendanceRequestDTO.getLatitude();
         double lng = attendanceRequestDTO.getLongitude();
 
-        attendance.setDifferentAndroidId(false);
+        Attendance attendance = attendanceMapper.toEntity(attendanceRequestDTO);
+        attendance.setDifferentAndroidId(!Objects.equals(user.getAndroidId(), attendance.getAndroidId()));
         attendance.setUser(user);
         attendance.setArrivalLocation(arrivalLocation);
         attendance.setLocationCheck(geometryFactory.createPoint(new Coordinate(lng,lat)));
         attendance.setDateTimeServerCheck(Instant.now());
 
-        String relativePath = fileStorageService.save(attendanceRequestDTO.getPhoto(), "attendances/" + user.getPublicId());
+        String relativePath = fileStorageService.save(attendance.getDateTimeServerCheck(),attendanceRequestDTO.getPhoto(), "attendances/" + user.getPublicId());
         attendance.setPhotographyRoute(relativePath);
 
         try {
